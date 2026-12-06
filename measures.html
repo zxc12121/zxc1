@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Меры поддержки на Ямале — Справочник</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050914;
+            --surface: rgba(15, 23, 42, 0.72);
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #34d399;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .bg-mesh {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.12) 0%, transparent 50%);
+        }
+        .bg-grid {
+            position: fixed; inset: 0; z-index: -1; pointer-events: none;
+            background-image: linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+        }
+        .container { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+
+        .navbar {
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 14px;
+            padding: 12px 20px; margin-bottom: 44px; border-radius: 16px;
+            background: var(--surface); border: 1px solid var(--border); backdrop-filter: blur(18px);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; color: #ffffff; text-decoration: none; }
+        .brand-mark { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+        .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 14px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease; }
+        .nav-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+        .nav-link.active { color: #ffffff; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); }
+
+        .hero { text-align: center; margin-bottom: 34px; }
+        .pill {
+            display: inline-block; padding: 6px 14px; border-radius: 999px;
+            background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.3);
+            color: var(--accent); font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 14px;
+        }
+        .hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; line-height: 1.18; margin-bottom: 12px; }
+        .hero p { max-width: 680px; margin: 0 auto; color: var(--muted); font-size: 15.5px; }
+
+        .filters { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-bottom: 30px; }
+        .filter-btn {
+            padding: 9px 16px; border-radius: 10px;
+            background: rgba(255, 255, 255, 0.04); border: 1px solid var(--border);
+            color: var(--muted); font-size: 13.5px; font-weight: 600; cursor: pointer; transition: all 0.2s ease;
+        }
+        .filter-btn:hover { color: #ffffff; border-color: rgba(56, 189, 248, 0.35); }
+        .filter-btn.active { background: rgba(56, 189, 248, 0.16); border-color: var(--accent); color: #ffffff; }
+
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-bottom: 40px; }
+        .card {
+            background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+            padding: 26px; backdrop-filter: blur(16px); display: flex; flex-direction: column;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.35); }
+        .hidden { display: none !important; }
+
+        .tag {
+            align-self: flex-start;
+            font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em;
+            color: var(--accent-2); margin-bottom: 12px;
+        }
+        .card h2 { font-size: 17.5px; font-weight: 700; margin-bottom: 10px; color: #ffffff; }
+        .card p { font-size: 14px; color: #cbd5e1; margin-bottom: 14px; flex-grow: 1; }
+        .card-link {
+            font-size: 13.5px; font-weight: 600; color: var(--accent); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 6px;
+        }
+        .card-link:hover { text-decoration: underline; }
+
+        footer { text-align: center; margin-top: 52px; padding-top: 24px; border-top: 1px solid var(--border); color: #64748b; font-size: 13px; }
+
+        @media (max-width: 860px) { .grid-3 { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 620px) {
+            .grid-3 { grid-template-columns: 1fr; }
+            .navbar { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+        <nav class="navbar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark"></span>
+                <span>ЯНАО · Городская среда</span>
+            </a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Главная</a>
+                <a class="nav-link" href="forme.html">Опрос 1</a>
+                <a class="nav-link" href="for.html">Опрос 2</a>
+                <a class="nav-link active" href="measures.html">Меры поддержки</a>
+                <a class="nav-link" href="results.html">Аналитика</a>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <div class="pill">Справочный раздел</div>
+            <h1>Как округ поддерживает жителей</h1>
+            <p>Основные направления помощи, инфраструктурные программы и цифровые сервисы, действующие на территории Ямало-Ненецкого автономного округа.</p>
+        </header>
+
+        <div class="filters">
+            <button class="filter-btn active" data-cat="all">Все направления</button>
+            <button class="filter-btn" data-cat="infra">Жильё и ЖКХ</button>
+            <button class="filter-btn" data-cat="transport">Транспорт</button>
+            <button class="filter-btn" data-cat="social">Выплаты и социум</button>
+        </div>
+
+        <section class="grid-3">
+            <article class="card" data-cat="infra">
+                <span class="tag">Жильё и застройка</span>
+                <h2>Строительство и обновление фонда</h2>
+                <p>Возведение новых жилых микрорайонов с учётом вечной мерзлоты, расселение аварийного жилья и развитие дворовых территорий.</p>
+                <a class="card-link" href="https://www.yanao.ru/" target="_blank" rel="noopener noreferrer">Портал Правительства ЯНАО</a>
+            </article>
+
+            <article class="card" data-cat="infra">
+                <span class="tag">ЖКХ и тепло</span>
+                <h2>Субсидии и тёплые остановки</h2>
+                <p>Предоставление адресных субсидий на оплату жилищно-коммунальных услуг и установка обогреваемых остановочных павильонов.</p>
+                <a class="card-link" href="for.html#heat">Проголосовать за «Тепло и ЖКХ»</a>
+            </article>
+
+            <article class="card" data-cat="transport">
+                <span class="tag">Транспорт</span>
+                <h2>Требования к перевозчикам</h2>
+                <p>Контроль технического состояния автобусов в зимних условиях, соблюдение графиков и предоставление льготного проезда отдельным категориям граждан.</p>
+                <a class="card-link" href="forme.html#transport">Проголосовать за автотранспорт</a>
+            </article>
+
+            <article class="card" data-cat="social">
+                <span class="tag">Финансы</span>
+                <h2>Выплаты и социальный контракт</h2>
+                <p>Региональные пособия, северные компенсации и социальный контракт, помогающий семьям улучшить материальное положение или открыть своё дело.</p>
+                <a class="card-link" href="https://www.gosuslugi.ru/" target="_blank" rel="noopener noreferrer">Оформить на Госуслугах</a>
+            </article>
+
+            <article class="card" data-cat="social">
+                <span class="tag">Здравоохранение</span>
+                <h2>Развитие медицины</h2>
+                <p>Оснащение городских больниц оборудованием для работы в северных условиях, профилактические осмотры и электронная запись к врачам.</p>
+                <a class="card-link" href="forme.html#medicine">Проголосовать за медицину</a>
+            </article>
+
+            <article class="card" data-cat="social">
+                <span class="tag">Досуг и спорт</span>
+                <h2>Единая карта «Морошка»</h2>
+                <p>Цифровой сервис на базе карты «Мир», открывающий льготный доступ к спортивным секциям, бассейнам, культурным площадкам и транспорту.</p>
+                <a class="card-link" href="https://ek.yanao.ru/" target="_blank" rel="noopener noreferrer">Перейти на ek.yanao.ru</a>
+            </article>
+        </section>
+
+        <footer>
+            2026 · Индивидуальный проект «Городская среда и жизнь на Севере» · г. Новый Уренгой
+        </footer>
+    </div>
+
+    <script>
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                const cat = btn.dataset.cat;
+                document.querySelectorAll('.grid-3 .card').forEach(card => {
+                    card.classList.toggle('hidden', cat !== 'all' && card.dataset.cat !== cat);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

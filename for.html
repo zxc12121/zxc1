@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Опрос 2 — Что востребованнее на Ямале</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050914;
+            --surface: rgba(15, 23, 42, 0.72);
+            --border: rgba(148, 163, 184, 0.16);
+            --text: #f1f5f9;
+            --muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-2: #34d399;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background:
+                radial-gradient(circle at 12% 18%, rgba(52, 211, 153, 0.14) 0%, transparent 42%),
+                radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16) 0%, transparent 45%),
+                radial-gradient(circle at 50% 90%, rgba(99, 102, 241, 0.12) 0%, transparent 50%);
+        }
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background-image: linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+            background-size: 44px 44px;
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+        }
+        .container { max-width: 1080px; margin: 0 auto; padding: 24px 20px 64px; }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 14px;
+            padding: 12px 20px;
+            margin-bottom: 44px;
+            border-radius: 16px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            backdrop-filter: blur(18px);
+        }
+        .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14.5px; color: #ffffff; text-decoration: none; }
+        .brand-mark { width: 10px; height: 10px; border-radius: 3px; background: linear-gradient(135deg, var(--accent-2), var(--accent)); }
+        .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nav-link { padding: 8px 14px; border-radius: 10px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 500; transition: all 0.2s ease; }
+        .nav-link:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+        .nav-link.active { color: #ffffff; background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.3); }
+
+        .hero { text-align: center; margin-bottom: 36px; }
+        .pill {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(52, 211, 153, 0.1);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            color: var(--accent-2);
+            font-size: 12.5px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+            margin-bottom: 14px;
+        }
+        .hero h1 { font-size: clamp(26px, 4vw, 40px); font-weight: 800; line-height: 1.18; margin-bottom: 12px; }
+        .hero p { max-width: 680px; margin: 0 auto; color: var(--muted); font-size: 15.5px; }
+
+        .card { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 30px; backdrop-filter: blur(16px); }
+        .poll-card { max-width: 820px; margin: 0 auto 44px; }
+        .section-heading { font-size: 19px; font-weight: 700; margin-bottom: 18px; color: #ffffff; }
+
+        .alert-voted {
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.35);
+            color: #a7f3d0;
+            font-weight: 600;
+            font-size: 14.5px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .hidden { display: none !important; }
+
+        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 22px; }
+        .option-label {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 18px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 15px;
+            font-weight: 500;
+            user-select: none;
+        }
+        .option-label:hover { background: rgba(255, 255, 255, 0.07); border-color: rgba(56, 189, 248, 0.4); }
+        .option-label.selected { background: rgba(56, 189, 248, 0.14); border-color: var(--accent); color: #ffffff; }
+        .option-label input[type="radio"] { accent-color: var(--accent); width: 17px; height: 17px; cursor: pointer; }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #0284c7, #4f46e5);
+            color: #ffffff;
+            font-size: 15.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.22s ease;
+        }
+        .submit-btn:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(14, 165, 233, 0.35); }
+
+        .results-box { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--border); }
+        .results-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+        .total-votes { font-size: 13.5px; color: var(--muted); font-weight: 500; }
+        .result-item { margin-bottom: 16px; }
+        .result-item:last-child { margin-bottom: 0; }
+        .result-header { display: flex; justify-content: space-between; font-size: 14.5px; font-weight: 600; margin-bottom: 7px; }
+        .result-percent { color: var(--accent); }
+        .result-bar-bg { width: 100%; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+        .result-bar { height: 100%; border-radius: 999px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width 0.5s ease; }
+
+        .reset-btn { margin-top: 18px; background: none; border: none; color: #64748b; font-size: 12.5px; text-decoration: underline; cursor: pointer; }
+        .reset-btn:hover { color: var(--muted); }
+
+        .info-title { text-align: center; font-size: clamp(21px, 3vw, 26px); font-weight: 700; margin-bottom: 22px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .info-card { display: flex; flex-direction: column; transition: transform 0.25s ease, border-color 0.25s ease; }
+        .info-card:hover { transform: translateY(-3px); border-color: rgba(56, 189, 248, 0.35); }
+        .card-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+        .icon-wrap {
+            width: 38px; height: 38px; border-radius: 10px;
+            background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.25);
+            color: var(--accent); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+        }
+        .info-card h2 { font-size: 16.5px; font-weight: 700; color: #ffffff; }
+        .info-list { list-style: none; display: flex; flex-direction: column; gap: 10px; flex-grow: 1; }
+        .info-list li { position: relative; padding-left: 16px; color: #cbd5e1; font-size: 14.5px; }
+        .info-list li::before { content: ''; position: absolute; left: 0; top: 9px; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+        .ext-link {
+            display: inline-block;
+            margin-top: 16px;
+            padding: 9px 16px;
+            border-radius: 10px;
+            background: rgba(52, 211, 153, 0.12);
+            border: 1px solid rgba(52, 211, 153, 0.3);
+            color: var(--accent-2);
+            text-decoration: none;
+            font-size: 13.5px;
+            font-weight: 600;
+            align-self: flex-start;
+            transition: all 0.2s ease;
+        }
+        .ext-link:hover { background: rgba(52, 211, 153, 0.22); color: #ffffff; }
+
+        footer { text-align: center; margin-top: 52px; padding-top: 24px; border-top: 1px solid var(--border); color: #64748b; font-size: 13px; }
+
+        @media (max-width: 700px) {
+            .options-grid, .info-grid { grid-template-columns: 1fr; }
+            .navbar { justify-content: center; }
+            .card { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div class="bg-grid"></div>
+
+    <div class="container">
+        <nav class="navbar">
+            <a class="brand" href="index.html">
+                <span class="brand-mark"></span>
+                <span>ЯНАО · Городская среда</span>
+            </a>
+            <div class="nav-links">
+                <a class="nav-link" href="index.html">Главная</a>
+                <a class="nav-link" href="forme.html">Опрос 1</a>
+                <a class="nav-link active" href="for.html">Опрос 2</a>
+                <a class="nav-link" href="measures.html">Меры поддержки</a>
+                <a class="nav-link" href="results.html">Аналитика</a>
+            </div>
+        </nav>
+
+        <header class="hero">
+            <div class="pill">Голосование № 2</div>
+            <h1>Что востребованнее на Ямале</h1>
+            <p>Оцените, какие базовые потребности жителей Крайнего Севера требуют наибольшей поддержки со стороны региона.</p>
+        </header>
+
+        <section class="card poll-card">
+            <div id="already-voted" class="alert-voted hidden">
+                Ваш голос учтён. Благодарим за участие в опросе.
+            </div>
+
+            <form id="poll-form">
+                <h2 class="section-heading">Выберите наиболее востребованное направление:</h2>
+                <div class="options-grid">
+                    <label class="option-label"><input type="radio" name="poll" value="housing"><span>Жильё</span></label>
+                    <label class="option-label"><input type="radio" name="poll" value="transport"><span>Автотранспорт</span></label>
+                    <label class="option-label"><input type="radio" name="poll" value="money"><span>Денежные средства</span></label>
+                    <label class="option-label"><input type="radio" name="poll" value="heat"><span>Тепло и ЖКХ</span></label>
+                </div>
+                <button type="button" id="submit-btn" class="submit-btn">Отправить голос</button>
+            </form>
+
+            <div id="results" class="results-box hidden">
+                <div class="results-top">
+                    <h2 class="section-heading" style="margin-bottom: 0;">Результаты голосования</h2>
+                    <span id="total-votes" class="total-votes"></span>
+                </div>
+                <div id="results-container"></div>
+                <button type="button" id="reset-btn" class="reset-btn hidden">Сбросить мой голос (для демонстрации)</button>
+            </div>
+        </section>
+
+        <h2 class="info-title">Механизмы государственной поддержки</h2>
+
+        <div class="info-grid">
+            <article class="card info-card">
+                <div class="card-head">
+                    <div class="icon-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                    </div>
+                    <h2>Потребность в жилье</h2>
+                </div>
+                <ul class="info-list">
+                    <li>Прямое государственное строительство новых зданий и распределение жилья</li>
+                    <li>Регулирование рынка недвижимости и развитие городской инфраструктуры</li>
+                </ul>
+            </article>
+
+            <article class="card info-card">
+                <div class="card-head">
+                    <div class="icon-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"/><path d="M16 8h4l3 3v5h-7V8z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                    </div>
+                    <h2>Потребность в автотранспорте</h2>
+                </div>
+                <ul class="info-list">
+                    <li>Установление требований к автоперевозчикам и эксплуатации техники на Севере</li>
+                    <li>Расширение списка категорий граждан, имеющих право на транспортную субсидию</li>
+                </ul>
+            </article>
+
+            <article class="card info-card">
+                <div class="card-head">
+                    <div class="icon-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                    </div>
+                    <h2>Финансовая поддержка</h2>
+                </div>
+                <ul class="info-list">
+                    <li>Прямые денежные выплаты, пособия и оформление социального контракта</li>
+                    <li>Региональные компенсации и льготы через единую карту жителя «Морошка»</li>
+                </ul>
+                <a class="ext-link" href="https://ek.yanao.ru/" target="_blank" rel="noopener noreferrer">Портал карты «Морошка»</a>
+            </article>
+
+            <article class="card info-card">
+                <div class="card-head">
+                    <div class="icon-wrap">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                    </div>
+                    <h2>Тепло и услуги ЖКХ</h2>
+                </div>
+                <ul class="info-list">
+                    <li>Субсидии на оплату коммунальных услуг и отопления в зимний период</li>
+                    <li>Установка и обслуживание тёплых остановок на городских маршрутах</li>
+                </ul>
+            </article>
+        </div>
+
+        <footer>
+            2026 · Индивидуальный проект «Городская среда и жизнь на Севере» · г. Новый Уренгой
+        </footer>
+    </div>
+
+    <script>
+        const VOTE_KEY = 'yamal_poll_voted';
+        const RESULTS_KEY = 'yamal_poll_results';
+        const OPTIONS = {
+            housing:   { label: 'Жильё', votes: 0 },
+            transport: { label: 'Автотранспорт', votes: 0 },
+            money:     { label: 'Денежные средства', votes: 0 },
+            heat:      { label: 'Тепло и ЖКХ', votes: 0 }
+        };
+
+        function getFingerprint() {
+            const str = [navigator.userAgent, navigator.language, screen.width + 'x' + screen.height, new Date().getTimezoneOffset()].join('|');
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) { hash = ((hash << 5) - hash) + str.charCodeAt(i); hash |= 0; }
+            return 'yamal_' + Math.abs(hash).toString(36);
+        }
+
+        function safeRead(key) {
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return (parsed && typeof parsed === 'object') ? parsed : null;
+            } catch (e) { return null; }
+        }
+
+        function safeWrite(key, value) {
+            try { localStorage.setItem(key, JSON.stringify(value)); return true; } catch (e) { return false; }
+        }
+
+        function safeRemove(key) {
+            try { localStorage.removeItem(key); } catch (e) {}
+        }
+
+        function storageOk() {
+            try { localStorage.getItem(RESULTS_KEY); return true; } catch (e) { return false; }
+        }
+
+        function loadResults() {
+            const parsed = safeRead(RESULTS_KEY) || {};
+            for (const key in OPTIONS) {
+                const n = Number(parsed[key]);
+                OPTIONS[key].votes = (Number.isFinite(n) && n > 0) ? Math.floor(n) : 0;
+            }
+        }
+
+        function saveResults() {
+            const data = {};
+            for (const key in OPTIONS) data[key] = OPTIONS[key].votes;
+            safeWrite(RESULTS_KEY, data);
+        }
+
+        function hasVoted() {
+            const parsed = safeRead(VOTE_KEY);
+            return !!parsed && parsed.fingerprint === getFingerprint();
+        }
+
+        function displayResults() {
+            const container = document.getElementById('results-container');
+            const totalEl = document.getElementById('total-votes');
+            const box = document.getElementById('results');
+            let total = 0;
+            for (const key in OPTIONS) total += OPTIONS[key].votes;
+
+            if (total === 0) {
+                container.innerHTML = '<p style="color:#94a3b8; font-size:14px;">Пока нет голосов. Вы можете проголосовать первым.</p>';
+                totalEl.textContent = 'Всего голосов: 0';
+                box.classList.remove('hidden');
+                return;
+            }
+
+            let html = '';
+            for (const key in OPTIONS) {
+                const item = OPTIONS[key];
+                const pct = ((item.votes / total) * 100).toFixed(1);
+                html += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <span>${item.label}</span>
+                            <span class="result-percent">${pct}% (${item.votes})</span>
+                        </div>
+                        <div class="result-bar-bg"><div class="result-bar" style="width:${pct}%"></div></div>
+                    </div>
+                `;
+            }
+            container.innerHTML = html;
+            totalEl.textContent = 'Всего голосов: ' + total;
+            box.classList.remove('hidden');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadResults();
+            const form = document.getElementById('poll-form');
+            const alertBox = document.getElementById('already-voted');
+            const resetBtn = document.getElementById('reset-btn');
+            const labels = document.querySelectorAll('.option-label');
+
+            labels.forEach(label => {
+                const radio = label.querySelector('input');
+                radio.addEventListener('change', () => {
+                    labels.forEach(l => l.classList.remove('selected'));
+                    if (radio.checked) label.classList.add('selected');
+                });
+            });
+
+            if (hasVoted()) {
+                form.classList.add('hidden');
+                alertBox.classList.remove('hidden');
+                resetBtn.classList.remove('hidden');
+            }
+
+            let wanted = '';
+            try { wanted = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+            if (Object.prototype.hasOwnProperty.call(OPTIONS, wanted) && !hasVoted()) {
+                const preset = document.querySelector('input[name="poll"][value="' + wanted + '"]');
+                if (preset) {
+                    preset.checked = true;
+                    preset.closest('.option-label').classList.add('selected');
+                    document.querySelector('.poll-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            document.getElementById('submit-btn').addEventListener('click', () => {
+                const checked = document.querySelector('input[name="poll"]:checked');
+                if (!checked) return alert('Пожалуйста, выберите один из вариантов.');
+                if (storageOk()) loadResults();
+                OPTIONS[checked.value].votes++;
+                saveResults();
+                safeWrite(VOTE_KEY, { fingerprint: getFingerprint(), timestamp: Date.now() });
+                form.classList.add('hidden');
+                alertBox.classList.remove('hidden');
+                resetBtn.classList.remove('hidden');
+                displayResults();
+            });
+
+            resetBtn.addEventListener('click', () => {
+                safeRemove(VOTE_KEY);
+                form.classList.remove('hidden');
+                alertBox.classList.add('hidden');
+                resetBtn.classList.add('hidden');
+            });
+
+            window.addEventListener('storage', e => {
+                if (e.key === null || e.key === RESULTS_KEY) { loadResults(); displayResults(); }
+            });
+            window.addEventListener('pageshow', e => {
+                if (e.persisted) { loadResults(); displayResults(); }
+            });
+
+            displayResults();
+        });
+    </script>
+</body>
+</html>
